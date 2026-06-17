@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CMD Security Simulation</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: #000;
+      color: #33ff33;
+      font-family: Consolas, "Courier New", monospace;
+      overflow: hidden;
+    }
+    .scanlines::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255,255,255,0.03) 0px,
+        rgba(255,255,255,0.03) 1px,
+        transparent 2px,
+        transparent 4px
+      );
+      mix-blend-mode: screen;
+    }
+    .window {
+      width: min(1050px, 94vw);
+      height: min(680px, 90vh);
+      margin: 5vh auto;
+      border: 2px solid #1f1f1f;
+      box-shadow: 0 0 28px rgba(51,255,51,0.22), inset 0 0 25px rgba(51,255,51,0.07);
+      background: #050505;
+      display: flex;
+      flex-direction: column;
+    }
+    .titlebar {
+      height: 34px;
+      background: #111;
+      color: #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      border-bottom: 1px solid #333;
+      font-size: 14px;
+    }
+    .buttons span {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 1px solid #777;
+      margin-left: 6px;
+      color: #aaa;
+      text-align: center;
+      line-height: 12px;
+      font-size: 10px;
+    }
+    #terminal {
+      flex: 1;
+      padding: 18px;
+      overflow: hidden;
+      text-shadow: 0 0 8px rgba(51,255,51,0.75);
+      font-size: clamp(13px, 1.8vw, 18px);
+      line-height: 1.35;
+      white-space: pre-wrap;
+    }
+    .warn { color: #ff4141; text-shadow: 0 0 8px rgba(255,65,65,.9); }
+    .amber { color: #ffd447; text-shadow: 0 0 8px rgba(255,212,71,.75); }
+    .dim { color: #168f16; }
+    .prompt::after {
+      content: "█";
+      animation: blink 0.8s steps(1) infinite;
+    }
+    .footer {
+      border-top: 1px solid #1c1c1c;
+      padding: 8px 14px;
+      color: #888;
+      font-size: 12px;
+      background: #070707;
+    }
+    @keyframes blink { 50% { opacity: 0; } }
+    @keyframes flicker {
+      0%, 100% { opacity: 1; }
+      45% { opacity: .93; }
+      48% { opacity: .75; }
+      50% { opacity: 1; }
+    }
+    .window { animation: flicker 3s infinite; }
+  </style>
+</head>
+<body class="scanlines">
+  <div class="window">
+    <div class="titlebar">
+      <span>Administrator: C:\Windows\System32\cmd.exe</span>
+      <div class="buttons"><span>_</span><span>□</span><span>×</span></div>
+    </div>
+    <div id="terminal"></div>
+    <div class="footer">SAFE VISUAL SIMULATION ONLY — no files are scanned, changed, downloaded, or executed.</div>
+  </div>
+
+  <script>
+    const terminal = document.getElementById('terminal');
+    const lines = [
+      'Microsoft Windows [Version 10.0.22631.0000]',
+      '(c) Microsoft Corporation. All rights reserved.',
+      '',
+      'C:\\Users\\Public> run security_diagnostic.exe',
+      '[INIT] Loading kernel monitor... OK',
+      '[INIT] Checking registry keys... OK',
+      '[SCAN] C:\\Windows\\System32\\drivers\\*.sys',
+      '[SCAN] C:\\Users\\Public\\AppData\\Roaming\\*.tmp',
+      '[SCAN] Network adapters: 3 interfaces detected',
+      '[TRACE] 192.168.0.1 -> local gateway verified',
+      '[WARN] Suspicious process signature found: phantom_host.exe',
+      '[WARN] Unknown startup item: HKCU\\Software\\Run\\ghost_payload',
+      '[ALERT] Simulated malware activity detected',
+      '[LOCK] Encrypting files... BLOCKED BY SAFE MODE',
+      '[QUARANTINE] phantom_host.exe moved to virtual sandbox',
+      '[CLEANUP] Removing simulated artifacts...',
+      '[STATUS] Threat level: VISUAL DEMO',
+      '',
+      'C:\\Users\\Public> echo This is a harmless webpage animation.',
+      'This is a harmless webpage animation.',
+      '',
+      'C:\\Users\\Public> _'
+    ];
+
+    let i = 0;
+    let char = 0;
+
+    function styleLine(text) {
+      if (text.includes('[ALERT]') || text.includes('[LOCK]')) return '<span class="warn">' + text + '</span>';
+      if (text.includes('[WARN]')) return '<span class="amber">' + text + '</span>';
+      if (text.includes('[SCAN]') || text.includes('[TRACE]')) return '<span class="dim">' + text + '</span>';
+      return text;
+    }
+
+    function type() {
+      if (i >= lines.length) {
+        terminal.innerHTML += '<span class="prompt"></span>';
+        return;
+      }
+      const current = lines[i];
+      if (char === 0) terminal.innerHTML += '<div>';
+      const partial = current.slice(0, char + 1);
+      terminal.lastChild.innerHTML = styleLine(partial);
+      char++;
+      if (char >= current.length) {
+        terminal.innerHTML += '</div>';
+        i++;
+        char = 0;
+        setTimeout(type, current === '' ? 80 : 220);
+      } else {
+        setTimeout(type, 18 + Math.random() * 28);
+      }
+    }
+    type();
+  </script>
+</body>
+</html>
